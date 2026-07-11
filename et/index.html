@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SentinelOps — AI Safety Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-void:#0B1014;
+    --bg-panel:#12181D;
+    --bg-panel-raised:#171F25;
+    --line:#232D34;
+    --amber:#FF8A1E;
+    --amber-dim:#8A5A28;
+    --red:#FF3B3B;
+    --green:#3DDC84;
+    --text-hi:#EAF1F5;
+    --text-mid:#8FA1AC;
+    --text-lo:#4C5C66;
+    --mono: 'JetBrains Mono', monospace;
+    --disp: 'Space Grotesk', sans-serif;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% 0%, rgba(255,138,30,0.06), transparent 45%),
+      var(--bg-void);
+    color:var(--text-hi);
+    font-family:var(--mono);
+    min-height:100vh;
+    padding:28px;
+  }
+  .wrap{max-width:1240px; margin:0 auto;}
+
+  /* ---- Header ---- */
+  header{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    border-bottom:1px solid var(--line); padding-bottom:18px; margin-bottom:22px;
+    flex-wrap:wrap; gap:16px;
+  }
+  .brand-eyebrow{
+    font-size:11px; letter-spacing:0.18em; color:var(--amber); text-transform:uppercase;
+    margin-bottom:6px; display:flex; align-items:center; gap:8px;
+  }
+  .brand-eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--green); box-shadow:0 0 8px var(--green); animation:blink 2s infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+  h1{font-family:var(--disp); font-size:30px; font-weight:700; letter-spacing:-0.01em;}
+  h1 span{color:var(--text-mid); font-weight:500;}
+  .plant-meta{font-size:12px; color:var(--text-mid); margin-top:6px;}
+  .plant-meta b{color:var(--text-hi);}
+  .status-pill{
+    font-family:var(--disp); font-weight:600; font-size:13px; padding:8px 16px;
+    border-radius:100px; border:1px solid var(--line); text-align:center; min-width:150px;
+    transition:all .4s ease;
+  }
+  .status-pill small{display:block; font-family:var(--mono); font-weight:400; font-size:10px; color:var(--text-mid); text-transform:uppercase; letter-spacing:0.1em; margin-top:2px;}
+
+  /* ---- Grid ---- */
+  .grid{display:grid; grid-template-columns: 300px 1fr 340px; gap:18px;}
+  @media(max-width:980px){ .grid{grid-template-columns:1fr;} }
+
+  .panel{
+    background:var(--bg-panel); border:1px solid var(--line); border-radius:10px;
+    padding:20px;
+  }
+  .panel-title{
+    font-family:var(--disp); font-size:13px; font-weight:600; color:var(--text-mid);
+    text-transform:uppercase; letter-spacing:0.08em; margin-bottom:16px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+
+  /* ---- Sensor list ---- */
+  .sensor{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:11px 0; border-bottom:1px solid var(--line);
+  }
+  .sensor:last-child{border-bottom:none;}
+  .sensor-name{font-size:12px; color:var(--text-mid);}
+  .sensor-val{font-size:15px; font-weight:700;}
+  .sensor-unit{font-size:10px; color:var(--text-lo); margin-left:3px; font-weight:400;}
+  .bar-track{height:4px; background:var(--line); border-radius:2px; margin-top:6px; overflow:hidden;}
+  .bar-fill{height:100%; border-radius:2px; transition:width .6s ease, background .6s ease;}
+
+  /* ---- Gauge ---- */
+  .gauge-wrap{display:flex; flex-direction:column; align-items:center; padding:10px 0 4px;}
+  .gauge-score{font-family:var(--disp); font-size:42px; font-weight:700; margin-top:-92px;}
+  .gauge-label{font-size:11px; color:var(--text-mid); text-transform:uppercase; letter-spacing:0.1em; margin-top:-6px;}
+
+  /* ---- AI panel ---- */
+  .factor{margin-bottom:14px;}
+  .factor-top{display:flex; justify-content:space-between; font-size:12px; margin-bottom:5px;}
+  .factor-top .name{color:var(--text-hi); font-weight:500;}
+  .factor-top .pct{color:var(--amber); font-weight:700;}
+  .rec-box{
+    background:var(--bg-panel-raised); border-left:2px solid var(--amber);
+    padding:12px 14px; border-radius:0 6px 6px 0; font-size:12px; line-height:1.6; color:var(--text-mid);
+    margin-top:16px;
+  }
+  .rec-box b{color:var(--text-hi);}
+
+  /* ---- Log ---- */
+  .log{margin-top:18px;}
+  .log-row{
+    display:grid; grid-template-columns:70px 90px 1fr; gap:12px; font-size:11.5px;
+    padding:9px 0; border-bottom:1px solid var(--line); align-items:center;
+  }
+  .log-row:last-child{border-bottom:none;}
+  .log-time{color:var(--text-lo);}
+  .tag{font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; padding:3px 7px; border-radius:4px; text-align:center;}
+  .tag-info{background:rgba(63,120,255,0.15); color:#6FA0FF;}
+  .tag-warn{background:rgba(255,138,30,0.15); color:var(--amber);}
+  .tag-crit{background:rgba(255,59,59,0.15); color:var(--red);}
+  .log-msg{color:var(--text-mid);}
+
+  footer{margin-top:22px; font-size:10.5px; color:var(--text-lo); text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <div class="brand-eyebrow"><span class="dot"></span> SENTINELOPS · LIVE MONITORING</div>
+      <h1>Zero-Harm <span>Safety Intelligence</span></h1>
+      <div class="plant-meta">Plant: <b>Unit-7 Fabrication Bay</b> &nbsp;·&nbsp; Zone: <b>B-Line Assembly</b> &nbsp;·&nbsp; Workers on floor: <b id="workerCount">14</b></div>
+    </div>
+    <div class="status-pill" id="statusPill">
+      SYSTEM NOMINAL
+      <small id="statusSub">last incident: 46 days ago</small>
+    </div>
+  </header>
+
+  <div class="grid">
+
+    <!-- SENSOR PANEL -->
+    <div class="panel">
+      <div class="panel-title">Live Sensor Feed</div>
+      <div id="sensorList"></div>
+    </div>
+
+    <!-- CENTER: GAUGE + LOG -->
+    <div>
+      <div class="panel" style="margin-bottom:18px;">
+        <div class="panel-title">Composite Risk Score <span id="lastUpdate" style="color:var(--text-lo); font-weight:400; text-transform:none; letter-spacing:0;"></span></div>
+        <div class="gauge-wrap">
+          <svg width="260" height="150" viewBox="0 0 260 150">
+            <path d="M 20 140 A 110 110 0 0 1 240 140" fill="none" stroke="#232D34" stroke-width="14" stroke-linecap="round"/>
+            <path id="gaugeArc" d="M 20 140 A 110 110 0 0 1 240 140" fill="none" stroke="var(--green)" stroke-width="14" stroke-linecap="round" stroke-dasharray="345" stroke-dashoffset="345" style="transition: stroke-dashoffset 0.7s ease, stroke 0.7s ease;"/>
+          </svg>
+          <div class="gauge-score" id="gaugeScore">--</div>
+          <div class="gauge-label">Risk Index / 100</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Incident Event Log</div>
+        <div class="log" id="logList"></div>
+      </div>
+    </div>
+
+    <!-- AI PREDICTION PANEL -->
+    <div class="panel">
+      <div class="panel-title">AI Risk Attribution</div>
+      <div id="factorList"></div>
+      <div class="rec-box" id="recBox"><b>Recommended action:</b> monitoring nominal — no intervention required.</div>
+    </div>
+
+  </div>
+
+  <footer>SentinelOps prototype — synthetic sensor simulation for demo purposes · Problem Statement 1: AI-Powered Industrial Safety Intelligence for Zero-Harm Operations</footer>
+</div>
+
+<script>
+// ---------------- CONFIG ----------------
+const SENSORS = [
+  { key:'gas',   name:'Combustible Gas (LEL)', unit:'%',   base:8,  vol:6,  warn:20, crit:35, weight:0.30 },
+  { key:'temp',  name:'Ambient Temperature',    unit:'°C',  base:31, vol:3,  warn:42, crit:52, weight:0.15 },
+  { key:'vib',   name:'Machine Vibration',      unit:'mm/s',base:2.1,vol:1.2,warn:4.5, crit:7.0, weight:0.20 },
+  { key:'noise', name:'Ambient Noise',          unit:'dB',  base:78, vol:8,  warn:95, crit:105, weight:0.10 },
+  { key:'ppe',   name:'PPE Non-Compliance',     unit:'%',   base:4,  vol:5,  warn:15, crit:30, weight:0.15 },
+  { key:'prox',  name:'Restricted-Zone Breach', unit:'evt', base:0,  vol:1.3,warn:2,  crit:4,  weight:0.10 },
+];
+
+let state = {};
+SENSORS.forEach(s => state[s.key] = s.base);
+
+const sensorListEl = document.getElementById('sensorList');
+const factorListEl = document.getElementById('factorList');
+const logListEl = document.getElementById('logList');
+const gaugeScoreEl = document.getElementById('gaugeScore');
+const gaugeArcEl = document.getElementById('gaugeArc');
+const statusPillEl = document.getElementById('statusPill');
+const statusSubEl = document.getElementById('statusSub');
+const recBoxEl = document.getElementById('recBox');
+const lastUpdateEl = document.getElementById('lastUpdate');
+
+function colorForLevel(val, warn, crit){
+  if(val >= crit) return 'var(--red)';
+  if(val >= warn) return 'var(--amber)';
+  return 'var(--green)';
+}
+
+function renderSensors(){
+  sensorListEl.innerHTML = SENSORS.map(s=>{
+    const val = state[s.key];
+    const pct = Math.min(100, (val / s.crit) * 100);
+    const color = colorForLevel(val, s.warn, s.crit);
+    return `<div class="sensor">
+      <div>
+        <div class="sensor-name">${s.name}</div>
+        <div class="bar-track" style="width:150px;"><div class="bar-fill" style="width:${pct}%; background:${color};"></div></div>
+      </div>
+      <div class="sensor-val" style="color:${color}">${val.toFixed(1)}<span class="sensor-unit">${s.unit}</span></div>
+    </div>`;
+  }).join('');
+}
+
+function computeRisk(){
+  // weighted composite score, each sensor normalized against its critical threshold, capped at 100
+  let score = 0;
+  let contributions = [];
+  SENSORS.forEach(s=>{
+    const norm = Math.min(1.4, state[s.key] / s.crit); // allow slight overshoot
+    const contribution = norm * s.weight * 100;
+    contributions.push({ name: s.name, value: contribution });
+    score += contribution;
+  });
+  score = Math.max(0, Math.min(100, score));
+  contributions.sort((a,b)=>b.value - a.value);
+  return { score, contributions };
+}
+
+function renderFactors(contributions){
+  const total = contributions.reduce((a,c)=>a+c.value,0) || 1;
+  factorListEl.innerHTML = contributions.slice(0,4).map(c=>{
+    const pct = Math.round((c.value/total)*100);
+    return `<div class="factor">
+      <div class="factor-top"><span class="name">${c.name}</span><span class="pct">${pct}%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:var(--amber);"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function pushLog(tag, tagClass, msg){
+  const time = new Date().toLocaleTimeString('en-GB', {hour12:false});
+  const row = document.createElement('div');
+  row.className = 'log-row';
+  row.innerHTML = `<span class="log-time">${time}</span><span class="tag ${tagClass}">${tag}</span><span class="log-msg">${msg}</span>`;
+  logListEl.prepend(row);
+  while(logListEl.children.length > 8) logListEl.removeChild(logListEl.lastChild);
+}
+
+function updateGauge(score){
+  const circumference = 345;
+  const offset = circumference - (score/100)*circumference;
+  gaugeArcEl.style.strokeDashoffset = offset;
+  gaugeScoreEl.textContent = Math.round(score);
+  let color = 'var(--green)';
+  if(score >= 65) color = 'var(--red)';
+  else if(score >= 35) color = 'var(--amber)';
+  gaugeArcEl.style.stroke = color;
+  gaugeScoreEl.style.color = color;
+}
+
+function updateStatus(score, topFactor){
+  if(score >= 65){
+    statusPillEl.style.borderColor = 'var(--red)';
+    statusPillEl.style.color = 'var(--red)';
+    statusPillEl.innerHTML = `CRITICAL RISK<small id="statusSub">immediate action required</small>`;
+    recBoxEl.innerHTML = `<b>Recommended action:</b> Halt operations in Zone B-Line. Dispatch safety officer to verify ${topFactor.toLowerCase()}. Trigger evacuation protocol if levels persist for >90s.`;
+  } else if(score >= 35){
+    statusPillEl.style.borderColor = 'var(--amber)';
+    statusPillEl.style.color = 'var(--amber)';
+    statusPillEl.innerHTML = `ELEVATED RISK<small id="statusSub">monitor closely</small>`;
+    recBoxEl.innerHTML = `<b>Recommended action:</b> Notify shift supervisor. Increase inspection frequency around ${topFactor.toLowerCase()}. No evacuation needed yet.`;
+  } else {
+    statusPillEl.style.borderColor = 'var(--line)';
+    statusPillEl.style.color = 'var(--text-hi)';
+    statusPillEl.innerHTML = `SYSTEM NOMINAL<small id="statusSub">last incident: 46 days ago</small>`;
+    recBoxEl.innerHTML = `<b>Recommended action:</b> monitoring nominal — no intervention required.`;
+  }
+}
+
+let lastTagLevel = 'info';
+function tick(){
+  // random-walk each sensor, with occasional spikes to simulate real plant noise
+  SENSORS.forEach(s=>{
+    const spike = Math.random() < 0.05 ? s.vol * 3 : 0;
+    const drift = (Math.random() - 0.48) * s.vol;
+    state[s.key] = Math.max(0, state[s.key] + drift + spike);
+    // gentle pull back toward baseline so it doesn't run away forever
+    state[s.key] += (s.base - state[s.key]) * 0.05;
+  });
+
+  const { score, contributions } = computeRisk();
+  renderSensors();
+  renderFactors(contributions);
+  updateGauge(score);
+  updateStatus(score, contributions[0].name);
+  lastUpdateEl.textContent = '· updated ' + new Date().toLocaleTimeString('en-GB',{hour12:false});
+
+  let level = score >= 65 ? 'crit' : score >= 35 ? 'warn' : 'info';
+  if(level !== lastTagLevel || Math.random() < 0.15){
+    if(level === 'crit') pushLog('CRITICAL','tag-crit', `Composite risk index ${Math.round(score)} — driven by ${contributions[0].name}.`);
+    else if(level === 'warn') pushLog('WARNING','tag-warn', `Risk index rising (${Math.round(score)}). Watching ${contributions[0].name.toLowerCase()}.`);
+    else pushLog('INFO','tag-info', `All sensor readings within safe operating envelope.`);
+    lastTagLevel = level;
+  }
+}
+
+renderSensors();
+pushLog('INFO','tag-info','SentinelOps monitoring initialized for Unit-7 Fabrication Bay.');
+tick();
+setInterval(tick, 2200);
+</script>
+</body>
+</html>
